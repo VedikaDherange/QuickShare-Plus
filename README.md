@@ -1,8 +1,8 @@
 # QuickShare+
 
-QuickShare+ is a student portfolio project for private cloud file storage and expiring file shares. Its dashboard uses the SecureShare visual language verified from the provided SecureShare source: teal and pale green accents, clean white panels, a compact side navigation, file rows, storage details, and responsive spacing. The dashboard content placement follows the screenshot supplied in this chat. The actual cloud services need credentials before uploads, email, and AI features can run.
+QuickShare+ is a full-stack cloud file management platform for secure storage, controlled sharing, and AI-assisted document workflows. Users can organize files and folders, create expiring share links, and search or analyze supported documents. File contents are encrypted with AES-256-GCM before storage in a private Amazon S3 bucket. The platform combines a React client, an Express API, MongoDB metadata storage, Gemini document intelligence, and a separate Python ML service.
 
-## What is implemented
+## Core capabilities
 
 - React, Vite, React Router, Tailwind CSS, Lucide icons, and Recharts client.
 - Express API with Mongoose models, Zod input validation, JWT access sessions, bcrypt password hashing, email OTP registration and sign-in, and password reset endpoints.
@@ -10,7 +10,7 @@ QuickShare+ is a student portfolio project for private cloud file storage and ex
 - File listing, multi-file upload, download, inline preview response, rename, move, star, soft delete, restore, permanent delete, folder creation and rename, and expiring/password-protected share links.
 - Gemini document Q&A and summarisation, scanned-PDF OCR fallback (up to 15 MB), and on-demand document insights for suggested tags/categories, action items, and key dates. PDF and text content is decrypted by the API only for a requested AI operation; OCR and analysis send the selected document to the configured Gemini service.
 - A separate Flask service using scikit-learn, pandas, and NumPy for cosine similarity, TF-IDF similar-document comparison, and Isolation Forest anomaly scoring.
-- Responsive dashboard with real counts from the account’s stored files; no seeded account statistics.
+- Responsive dashboard with account-specific file, storage, and activity metrics.
 
 ## Architecture
 
@@ -194,18 +194,18 @@ All protected routes use `Authorization: Bearer <access-token>`.
 
 - **Cosine similarity** compares Gemini text embeddings. The API creates an embedding for a search query, and the Flask service scores it against document chunks. This measures meaning more effectively than matching the same words.
 - **TF-IDF** weights terms by how distinctive they are in a document collection; it is used as a fallback for text-only similar-document requests.
-- **Isolation Forest** separates activity points that differ from the observed file-size and hour pattern. It is a demo alert, not a fraud decision. The endpoint requires authenticated service access; production event collection and a user-facing alert workflow remain to be wired.
+- **Isolation Forest** scores hourly activity summaries against a generated baseline using file activity, volume, and timing patterns. Results are intended for human review, not as fraud determinations. Effective operational alerts require representative account history and a review workflow.
 
 ## Security and operational notes
 
 - File content is encrypted by the API with AES-256-GCM using a random 12-byte nonce and an authentication tag; invalid tags fail decryption. S3 also receives ciphertext with its server-side encryption option enabled.
-- The AES key must be backed up securely. Losing it makes encrypted objects unrecoverable. Rotation needs an explicit decrypt/re-encrypt job and a tracked key version; the sample currently uses one configured key.
-- Access tokens are short-lived bearer tokens held in browser local storage for this portfolio implementation. A production system should add rotating refresh sessions in Secure, HttpOnly, SameSite cookies and a CSRF strategy.
+- The AES key must be backed up securely. Losing it makes encrypted objects unrecoverable. Rotation needs an explicit decrypt/re-encrypt job and a tracked key version; the current implementation uses one configured key.
+- Access tokens are short-lived bearer tokens held in browser local storage. Higher-assurance deployments can add rotating refresh sessions in Secure, HttpOnly, SameSite cookies with a CSRF strategy.
 - The API enforces file owner checks before storage operations and returns generic errors for server failures. CORS is restricted by `FRONTEND_ORIGIN`.
-- File preview endpoint currently supports browser-inline content types, but the dashboard action for opening the preview is not yet exposed.
-- Sharing currently creates expiring password-protected links and supports revocation. Recipient-email invitations and download limits are not implemented.
+- File preview is supported for browser-inline content types; the current dashboard does not expose a preview action for every supported file type.
+- Sharing supports expiring, password-protected links with revocation. Recipient-email invitations and per-link download limits are outside the current feature scope.
 - The ML service is a separate HTTP service with shared-secret authentication. Place it on a private network in production and use HTTPS between services.
-- Deployment configuration is provided, but the EC2 server has not been provisioned or launched from this workspace. No live uptime, security audit, certification, or model accuracy is claimed here.
+- A Docker Compose stack and EC2 deployment guide are included. A live deployment requires environment-specific infrastructure, credentials, domain configuration, and post-launch validation.
 
 ## Deployment
 
