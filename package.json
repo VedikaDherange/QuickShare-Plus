@@ -1,0 +1,7 @@
+{
+  "name": "quickshare-plus",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {"dev": "concurrently -n client,server \"npm:dev:client\" \"npm:dev:server\"", "dev:client": "npm --prefix client run dev", "dev:server": "npm --prefix server run dev", "build": "npm --prefix client run build"},
+  "devDependencies": {"concurrently": "^9.1.2"}
+}

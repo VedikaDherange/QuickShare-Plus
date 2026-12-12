@@ -1,0 +1,3 @@
+import nodemailer from 'nodemailer';
+import { env } from '../config/env.js';
+export async function sendOtp(email,code,purpose){if(!env.SMTP_HOST||!env.SMTP_USER||!env.SMTP_PASS){if(env.NODE_ENV==='development'){console.info(`[QuickShare+ development OTP] ${email}: ${code} (${purpose})`);return}throw new Error('Email delivery is not configured')}const transport=nodemailer.createTransport({host:env.SMTP_HOST,port:env.SMTP_PORT,secure:env.SMTP_PORT===465,auth:{user:env.SMTP_USER,pass:env.SMTP_PASS}});await transport.sendMail({from:env.MAIL_FROM,to:email,subject:'Your QuickShare+ verification code',text:`Your ${purpose} code is ${code}. It expires in 10 minutes. If you did not request it, ignore this message.`})}
